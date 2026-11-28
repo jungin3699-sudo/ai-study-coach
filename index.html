@@ -757,10 +757,10 @@
 
     // Gemini 요청은 서버 API를 통해 처리해 브라우저에 API 키를 노출하지 않습니다.
     async function fetchGeminiTutorResponse(userMessage, hintStep, isClientDetectedAnswerReq) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000); // 12초 타임아웃
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000); // 12초 타임아웃
 
+      try {
         const response = await fetch('/api/tutor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
