@@ -40,7 +40,7 @@
       <nav class="flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto w-full sm:w-auto" role="tablist">
         <button id="tab-student" onclick="switchTab('student')" role="tab" aria-selected="true"
           class="flex-1 sm:flex-initial px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition">
-          학생 화면 <span class="text-xs font-normal text-slate-500">(김민준)</span>
+          학생 화면
         </button>
         <button id="tab-teacher" onclick="switchTab('teacher')" role="tab" aria-selected="false"
           class="flex-1 sm:flex-initial px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
@@ -203,7 +203,7 @@
         <div class="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-slate-900">학급별 AI 학습 의존도 현황</h3>
-            <p class="text-xs text-slate-500">학생 행을 클릭하면 AI 대화 요약 확인 및 개별 비밀 대화를 보낼 수 있습니다. (‘김민준’은 학생 화면과 실시간 연동됩니다.)</p>
+            <p class="text-xs text-slate-500">학생 행을 클릭하면 AI 대화 요약 확인 및 개별 비밀 대화를 보낼 수 있습니다. (‘학생’은 학생 화면과 실시간 연동됩니다.)</p>
           </div>
           <span class="text-xs font-medium px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg">총 6명 (가상 데이터)</span>
         </div>
@@ -233,7 +233,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
             <span class="text-xs font-semibold text-indigo-600">개별 학생 학습 코칭 패널</span>
-            <h4 id="detail-student-title" class="text-base font-bold text-slate-900 mt-0.5">김민준 학생 AI 대화 요약</h4>
+            <h4 id="detail-student-title" class="text-base font-bold text-slate-900 mt-0.5">학생 AI 대화 요약</h4>
           </div>
           <span id="detail-warning-tag" class="hidden px-2.5 py-1 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg">
             정답 반복/직접 요구 감지됨
@@ -259,7 +259,7 @@
                 다른 학생에게는 보이지 않으며, 해당 학생의 채팅창 상단에 따뜻한 격려나 안내 메시지로 즉시 표시됩니다.
               </p>
               <div class="flex flex-wrap gap-1.5 mb-2.5">
-                <button type="button" onclick="setSecretPreset('민준아, 정답보다 식을 세우는 과정이 훨씬 중요해! 1단계 힌트를 보고 떠오르는 숫자부터 적어볼까?')"
+                <button type="button" onclick="setSecretPreset('정답보다 식을 세우는 과정이 훨씬 중요해! 1단계 힌트를 보고 떠오르는 숫자부터 적어볼까?')"
                   class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-900 hover:bg-amber-100">
                   격려 문구 넣기
                 </button>
@@ -292,7 +292,7 @@
     // =========================================================================
     const appState = {
       activeTab: 'student',
-      currentStudentId: 'stu-1', // 현재 학생 화면 체험자: 김민준
+      currentStudentId: 'stu-1',
       selectedTeacherStudentId: 'stu-1',
       isWaitingAI: false,
       lastSubmittedText: '',
@@ -304,7 +304,7 @@
       students: [
         {
           id: 'stu-1',
-          name: '김민준',
+          name: '학생',
           isCurrentUser: true,
           totalQuestions: 4,
           directAnswerRequests: 0,
@@ -318,7 +318,7 @@
           chatHistory: [
             {
               role: 'ai',
-              text: '안녕 민준아! 오늘 어떤 문제를 함께 풀어볼까? 어려운 문제나 네가 생각해 본 풀이 과정을 편하게 적어줘. (현재 1단계: 관련 개념 떠올리기)',
+              text: '안녕! 오늘 어떤 문제를 함께 풀어볼까? 어려운 문제나 네가 생각해 본 풀이 과정을 편하게 적어줘. (현재 1단계: 관련 개념 떠올리기)',
               isWarning: false,
               time: '방금 전'
             }
