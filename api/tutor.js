@@ -32,6 +32,7 @@ module.exports = async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
+    console.error('Gemini API key is not configured for this deployment.');
     return res.status(503).json({ error: '서버에 Gemini API 키가 설정되지 않았습니다.' });
   }
 
@@ -62,7 +63,8 @@ module.exports = async function handler(req, res) {
     );
 
     if (!response.ok) {
-      return res.status(502).json({ error: 'Gemini 서비스에서 응답을 받지 못했습니다.' });
+      console.error('Gemini API request failed with status:', response.status);
+      return res.status(502).json({ error: `Gemini API 요청 실패 (HTTP ${response.status})` });
     }
 
     const data = await response.json();
@@ -74,7 +76,16 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ text });
   } catch (error) {
     const status = error.name === 'AbortError' ? 504 : 502;
-    return res.status(status).json({ error: 'AI 응답을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
+    console.error(
+      error.name === 'AbortError'
+        ? 'Gemini API request timed out.'
+        : 'Gemini API request failed before receiving a response.'
+    );
+    return res.status(status).json({
+      error: error.name === 'AbortError'
+        ? 'Gemini API 요청 시간 초과'
+        : 'Gemini API 통신 실패'
+    });
   } finally {
     clearTimeout(timeoutId);
   }
