@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/tutor.js": {
+      "maxDuration": 15
+    }
+  }
+}
