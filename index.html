@@ -121,47 +121,18 @@
         </div>
       </div>
 
-      <!-- 3단계 힌트 진행 표시줄 및 잠금 상태 카드 -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">사고력 3단계 가이드</span>
-            <span id="step-status-text" class="text-xs font-medium text-slate-600">현재 1단계 진행 중</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-unlock-next" onclick="requestNextHintStep()" disabled
-              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed transition">
-              다음 단계 열기 (잠김)
-            </button>
-            <button onclick="resetProblemSession()"
-              class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
-              새 문제 시작
-            </button>
-          </div>
-        </div>
-
-        <!-- 3단계 스텝 바 -->
-        <div class="grid grid-cols-3 gap-2">
-          <div id="step-box-1" class="p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition">
-            <div class="text-[11px] font-bold text-indigo-700">1단계 (열림)</div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5">관련 개념 떠올리기</div>
-          </div>
-          <div id="step-box-2" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition">
-            <div id="step-badge-2" class="text-[11px] font-bold">2단계 (잠김)</div>
-            <div class="text-xs sm:text-sm font-semibold mt-0.5">풀이 방향 제시</div>
-          </div>
-          <div id="step-box-3" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition">
-            <div id="step-badge-3" class="text-[11px] font-bold">3단계 (잠김)</div>
-            <div class="text-xs sm:text-sm font-semibold mt-0.5">핵심 단서 제공</div>
-          </div>
-        </div>
-        <p id="lock-guide-hint" class="text-xs text-slate-500 mt-2.5">
-          * 현재 단계의 힌트를 받은 뒤, <strong>내가 생각한 풀이 과정이나 개념</strong>을 채팅창에 입력해야 다음 단계 힌트가 열립니다.
-        </p>
-      </div>
-
       <!-- 학생-AI 튜터 채팅창 -->
       <div class="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col overflow-hidden">
+        <div class="px-3 py-2 flex items-center justify-end gap-2 bg-white border-b border-slate-100">
+          <button id="btn-unlock-next" onclick="requestNextHintStep()" disabled
+            class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed transition">
+            다음 힌트 (생각을 먼저 적어주세요)
+          </button>
+          <button onclick="resetProblemSession()"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+            새 문제
+          </button>
+        </div>
         <div id="chat-messages" class="p-4 space-y-3 h-[380px] sm:h-[420px] overflow-y-auto bg-slate-50/50">
           <!-- 초기 안내 메시지 JS에서 렌더링 -->
         </div>
@@ -557,7 +528,7 @@
         secretBanner.classList.add('hidden');
       }
 
-      // 2. 힌트 3단계 진행 표시줄 및 다음 단계 잠금 버튼 업데이트
+      // 다음 힌트 버튼 상태 업데이트
       updateStepProgressUI();
 
       // 3. 채팅 내역 렌더링
@@ -599,43 +570,21 @@
 
     function updateStepProgressUI() {
       const step = appState.currentHintStep;
-      document.getElementById('step-status-text').textContent = `현재 ${step}단계 진행 중`;
-
-      for (let i = 1; i <= 3; i++) {
-        const box = document.getElementById(`step-box-${i}`);
-        const badge = document.getElementById(`step-badge-${i}`);
-        if (i < step) {
-          box.className = 'p-2.5 rounded-xl border border-emerald-300 bg-emerald-50/70 text-emerald-900 transition';
-          if (badge) badge.textContent = `${i}단계 (완료)`;
-        } else if (i === step) {
-          box.className = 'p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-slate-900 transition';
-          if (badge) {
-            badge.textContent = `${i}단계 (진행 중)`;
-            badge.className = 'text-[11px] font-bold text-indigo-700';
-          }
-        } else {
-          box.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition';
-          if (badge) {
-            badge.textContent = `${i}단계 (잠김)`;
-            badge.className = 'text-[11px] font-bold';
-          }
-        }
-      }
 
       // 다음 단계 열기 버튼 제어
       const btnNext = document.getElementById('btn-unlock-next');
       if (step >= 3) {
         btnNext.disabled = true;
-        btnNext.textContent = '마지막 3단계 도달';
+        btnNext.textContent = '마지막 힌트 단계';
         btnNext.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed';
       } else if (appState.canUnlockNextStep) {
         btnNext.disabled = false;
-        btnNext.textContent = `${step + 1}단계 힌트 열기 🔓`;
-        btnNext.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer transition';
+        btnNext.textContent = '다음 힌트 받기';
+        btnNext.className = 'text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer transition';
       } else {
         btnNext.disabled = true;
-        btnNext.textContent = `${step + 1}단계 잠김 (내 생각 입력 필요)`;
-        btnNext.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed';
+        btnNext.textContent = '다음 힌트 (생각을 먼저 적어주세요)';
+        btnNext.className = 'text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed';
       }
     }
 
