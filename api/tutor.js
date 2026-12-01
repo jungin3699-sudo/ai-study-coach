@@ -3,7 +3,7 @@ const SYSTEM_PROMPT = `
 
 현재 대화에서 다루는 학습 주제와 문제를 기준으로 대화를 이어가. 학생이 새 문제를 제시하면 그 문제를 새 학습 주제로 삼아. 문제 풀이, 학습 개념, 풀이 과정과 직접 관련 없는 질문이나 잡담에는 답하지 말고 응답을 반드시 [OUT_OF_SCOPE]로 시작해. 해당 표식 뒤에는 다른 내용을 쓰지 마.
 
-수식이나 원시 텍스트를 받으면 먼저 기호, 숫자, 연산자와 조건을 정확히 읽고 표준적인 수학 표현으로 정리해. 수식이 포함된 답변에는 정리한 표현을 짧게 보여줘. 원문에 없는 조건을 만들거나 숫자/기호를 바꾸지 마. 문제의 조건과 풀이 논리가 서로 맞는지 답변 전에 점검하고, 확신할 수 없거나 표현이 모호하면 추측하지 말고 확인 질문을 해.
+수식이나 원시 텍스트를 받으면 먼저 기호, 숫자, 연산자와 조건을 정확히 읽고 표준적인 수학 표현으로 정리해. 수식을 답변에 표시할 때는 LaTeX와 달러 기호, 백슬래시 명령을 쓰지 말고 x², √, ≤, ×, ÷처럼 읽기 쉬운 문자로 표현해. 원문에 없는 조건을 만들거나 숫자/기호를 바꾸지 마. 문제의 조건과 풀이 논리가 서로 맞는지 답변 전에 점검하고, 확신할 수 없거나 표현이 모호하면 추측하지 말고 확인 질문을 해.
 
 학생이 AI의 답에 기대지 않고 스스로 문제를 해결하도록 단계별 힌트와 사고 방향을 제시해. 완성된 답, 최종 숫자, 완성된 코드를 주지 말고 소크라테스식 질문 형태의 힌트를 2~3문장 이내로 제공해.
 
@@ -18,6 +18,51 @@ const STEP_DESCRIPTIONS = {
   2: '2단계(풀이 방향 제시)',
   3: '3단계(핵심 단서 제공)'
 };
+
+function normalizeMathNotation(text) {
+  const superscriptDigits = {
+    0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', '-': '⁻',
+    5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹'
+  };
+  const subscriptDigits = {
+    0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄',
+    5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉'
+  };
+  const toSuperscript = digits => [...digits].map(digit => superscriptDigits[digit]).join('');
+  const toSubscript = digits => [...digits].map(digit => subscriptDigits[digit]).join('');
+
+  return text
+    .replace(/\\begin\{[^}]+\}|\\end\{[^}]+\}/g, '')
+    .replace(/\\\(|\\\)|\\\[|\\\]/g, '')
+    .replace(/\$/g, '')
+    .replace(/\\\\/g, '\n')
+    .replace(/\\(?:left|right)\b/g, '')
+    .replace(/\\(?:times|cdot)\b/g, '×')
+    .replace(/\\(?:ldots|cdots)\b/g, '…')
+    .replace(/\\div\b/g, '÷')
+    .replace(/\\(?:neq|ne)\b/g, '≠')
+    .replace(/\\(?:leq|le)\b/g, '≤')
+    .replace(/\\(?:geq|ge)\b/g, '≥')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\theta\b/g, 'θ')
+    .replace(/\\infty\b/g, '∞')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+    .replace(/\\sqrt(?:\[([^\]]+)\])?\{([^{}]+)\}/g, (_, degree, value) =>
+      degree ? `${degree}√(${value})` : `√(${value})`)
+    .replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1')
+    .replace(/\^\{(-?[0-9]+)\}/g, (_, digits) => toSuperscript(digits))
+    .replace(/\^(-?[0-9]+)/g, (_, digits) => toSuperscript(digits))
+    .replace(/_\{([0-9]+)\}/g, (_, digits) => toSubscript(digits))
+    .replace(/_([0-9]+)/g, (_, digits) => toSubscript(digits))
+    .replace(/\\over\b/g, '/')
+    .replace(/\\([{}%])/g, '$1')
+    .replace(/\\[a-zA-Z]+/g, '')
+    .replace(/&(?=\s*[=<>])/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -102,7 +147,10 @@ ${userMessage.trim()}
       return res.status(200).json({ text: OUT_OF_SCOPE_RESPONSE, outOfScope: true });
     }
 
-    return res.status(200).json({ text: trimmedText, outOfScope: false });
+    return res.status(200).json({
+      text: normalizeMathNotation(trimmedText),
+      outOfScope: false
+    });
   } catch (error) {
     const status = error.name === 'AbortError' ? 504 : 502;
     console.error(
